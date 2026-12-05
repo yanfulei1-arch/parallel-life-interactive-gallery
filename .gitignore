@@ -1,0 +1,9 @@
+node_modules/
+__pycache__/
+*.pyc
+.env*
+private/
+*key.txt
+*.pem
+*.log
+test-results/

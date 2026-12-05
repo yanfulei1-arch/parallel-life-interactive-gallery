@@ -1,0 +1,60 @@
+{
+  "raw_user_media_included": false,
+  "assets": [
+    {
+      "path": "assets/boards/mock/board_campus_gate_notice.png",
+      "bytes": 60164,
+      "sha256": "48a44990bdd1d819e0d19934898b3409d0d754b906705bd38227e13406bc01ac"
+    },
+    {
+      "path": "assets/boards/mock/board_campus_wooden_signpost.png",
+      "bytes": 67272,
+      "sha256": "9184668335479bd5ac0e65e4049e93872b4206daf447a2f0b1c633bc7c52bea7"
+    },
+    {
+      "path": "assets/boards/mock/board_classroom_blackboard.png",
+      "bytes": 77501,
+      "sha256": "f35e1685c4ad6c35580039322b934583d2f45212763a16340d574ae5723c6133"
+    },
+    {
+      "path": "assets/boards/mock/board_classroom_calendar.png",
+      "bytes": 89661,
+      "sha256": "5ccf1e8773d7ef28942b8482ddab462f2e5f07f7cf954cfb094358b8da0aaef7"
+    },
+    {
+      "path": "assets/boards/real/board_campus_gate_notice.png",
+      "bytes": 64047,
+      "sha256": "70a2123e44ec343b6993644be5ba9cd717fab01a55213877d655564837556552"
+    },
+    {
+      "path": "assets/boards/real/board_campus_wooden_signpost.png",
+      "bytes": 89119,
+      "sha256": "4cf67cd436750538515c3275ced145f515bc5f350761fdc5ad2af86671ff0c08"
+    },
+    {
+      "path": "assets/boards/real/board_classroom_blackboard.png",
+      "bytes": 80769,
+      "sha256": "242a5a8b98c4ab492b8fc7e6293854d59453dc88413c15dfe19eebcf47cdf3ff"
+    },
+    {
+      "path": "assets/boards/real/board_classroom_calendar.png",
+      "bytes": 79134,
+      "sha256": "f13f78dfe23d6f9644487ef176480a44511018ebdde1baad0d88d076d97f66c3"
+    },
+    {
+      "path": "assets/chime.wav",
+      "bytes": 240830,
+      "sha256": "09f8fb3c53e99b8b6bb50f013c004fd2a078e8701e261097330aecd7606e8271"
+    },
+    {
+      "path": "assets/media/campus-preview.png",
+      "bytes": 1220817,
+      "sha256": "87405b9ea35790b50448747353e7a179e0e1f437cddfaffa794201bbddf4634e"
+    },
+    {
+      "path": "assets/media/unreal-existing-demo.mp4",
+      "bytes": 9724551,
+      "sha256": "ee07ba2533bde0616782e11cf0288093dc0b4a824495fe2dea384d85899848a8"
+    }
+  ]
+}

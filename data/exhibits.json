@@ -1,0 +1,94 @@
+{
+  "schema_version": "parallel-life.diegetic-portfolio-manifest.v1",
+  "manifest_id": "parallel_life_campus_exhibition_real",
+  "private_media_used": false,
+  "calendar_month_label_ja": "2026年 10月 · 展示カレンダー",
+  "calendar_month_label_zh": "10月互动展示日程手账",
+  "blackboard_header_ja": "放課後ガイド · 操作と4つの展示ルート",
+  "blackboard_header_zh": "放学后导览 · 操作指引与四大展区",
+  "blackboard_controls_line": "[WASD] 移动   [E] 阅读 / 开门   [Tab] 日历（场景内）",
+  "signpost_title_ja": "第一校舎前 · 作品ルート案内板",
+  "signpost_title_zh": "第一教学楼前 · 作品路线指示牌",
+  "gate_notice_title_ja": "校門掲示板 · 見学の記録",
+  "gate_notice_title_zh": "校门公告 · 参观记录",
+  "gate_notice_body_ja": "展示ルートの終点です。カレンダーを確認するか、来た道を戻れます。",
+  "gate_notice_body_zh": "这里是展示路线的终点。查看日历与盖章，或沿路返回。",
+  "exhibits": [
+    {
+      "exhibit_id": "exhibit_01_classroom_llm",
+      "order": 1,
+      "date_day": 15,
+      "date_label": "10/15",
+      "zone": "classroom",
+      "title_ja": "教室 · 对话系统研究",
+      "title_zh": "教室 · 对话系统研究",
+      "route_arrow_ja": "先读黑板：了解移动、阅读与日历",
+      "route_arrow_zh": "先读黑板：了解移动、阅读与日历",
+      "trigger_xy": [
+        -180.0,
+        95.0
+      ],
+      "trigger_radius_cm": 320.0,
+      "broadcast_duration_sec": 4.2,
+      "broadcast_ja": "欢迎来到教室。走近黑板按 E 阅读指引，再试着打开右侧走廊门。",
+      "broadcast_zh": "欢迎来到教室。走近黑板按 E 阅读指引，再试着打开右侧走廊门。"
+    },
+    {
+      "exhibit_id": "exhibit_02_door_physics",
+      "order": 2,
+      "date_day": 16,
+      "date_label": "10/16",
+      "zone": "corridor_door",
+      "title_ja": "走廊 · 空间互动",
+      "title_zh": "走廊 · 空间互动",
+      "route_arrow_ja": "走近右侧门：按 E 开门，沿主路前行",
+      "route_arrow_zh": "走近右侧门：按 E 开门，沿主路前行",
+      "trigger_xy": [
+        350.0,
+        0.0
+      ],
+      "trigger_radius_cm": 220.0,
+      "broadcast_duration_sec": 3.4,
+      "broadcast_ja": "前方是走廊门。门关闭时不能通过；走近按 E 打开，站在门口时不会强行关门。",
+      "broadcast_zh": "前方是走廊门。门关闭时不能通过；走近按 E 打开，站在门口时不会强行关门。"
+    },
+    {
+      "exhibit_id": "exhibit_03_teaching_uv",
+      "order": 3,
+      "date_day": 17,
+      "date_label": "10/17",
+      "zone": "campus_teaching_bldg",
+      "title_ja": "教学楼 · 画风与材质",
+      "title_zh": "教学楼 · 画风与材质",
+      "route_arrow_ja": "沿路到教学楼：阅读木质指示牌",
+      "route_arrow_zh": "沿路到教学楼：阅读木质指示牌",
+      "trigger_xy": [
+        980.0,
+        0.0
+      ],
+      "trigger_radius_cm": 340.0,
+      "broadcast_duration_sec": 4.2,
+      "broadcast_ja": "已到教学楼前。请走近木质指示牌，按 E 阅读，再沿路去校门。",
+      "broadcast_zh": "已到教学楼前。请走近木质指示牌，按 E 阅读，再沿路去校门。"
+    },
+    {
+      "exhibit_id": "exhibit_04_campus_gate_timeline",
+      "order": 4,
+      "date_day": 18,
+      "date_label": "10/18",
+      "zone": "campus_gate",
+      "title_ja": "校门 · 记忆与分支构想",
+      "title_zh": "校门 · 记忆与分支构想",
+      "route_arrow_ja": "到校门公告前：回看日历，收好参观记录",
+      "route_arrow_zh": "到校门公告前：回看日历，收好参观记录",
+      "trigger_xy": [
+        1460.0,
+        0.0
+      ],
+      "trigger_radius_cm": 280.0,
+      "broadcast_duration_sec": 4.2,
+      "broadcast_ja": "已到校门。读完公告后打开日历回看盖章，也可以随时返回其他展点。",
+      "broadcast_zh": "已到校门。读完公告后打开日历回看盖章，也可以随时返回其他展点。"
+    }
+  ]
+}

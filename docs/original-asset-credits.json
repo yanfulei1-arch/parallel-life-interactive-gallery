@@ -1,0 +1,168 @@
+{
+  "schema_version": "parallel-life.asset-license-manifest.v1",
+  "private_media_used": false,
+  "assets": [
+    {
+      "id": "table_medium",
+      "license": "CC0-1.0",
+      "source": "KayKit-Furniture-Bits-1.0",
+      "relative_path": "Environment/Stylized/KayKit-Furniture-Bits-1.0/table_medium.gltf"
+    },
+    {
+      "id": "chair_A",
+      "license": "CC0-1.0",
+      "source": "KayKit-Furniture-Bits-1.0",
+      "relative_path": "Environment/Stylized/KayKit-Furniture-Bits-1.0/chair_A.gltf"
+    },
+    {
+      "id": "couch",
+      "license": "CC0-1.0",
+      "source": "KayKit-Furniture-Bits-1.0",
+      "relative_path": "Environment/Stylized/KayKit-Furniture-Bits-1.0/couch.gltf"
+    },
+    {
+      "id": "lamp_table",
+      "license": "CC0-1.0",
+      "source": "KayKit-Furniture-Bits-1.0",
+      "relative_path": "Environment/Stylized/KayKit-Furniture-Bits-1.0/lamp_table.gltf"
+    },
+    {
+      "id": "cabinet_small",
+      "license": "CC0-1.0",
+      "source": "KayKit-Furniture-Bits-1.0",
+      "relative_path": "Environment/Stylized/KayKit-Furniture-Bits-1.0/cabinet_small.gltf"
+    },
+    {
+      "id": "book_set",
+      "license": "CC0-1.0",
+      "source": "KayKit-Furniture-Bits-1.0",
+      "relative_path": "Environment/Stylized/KayKit-Furniture-Bits-1.0/book_set.gltf"
+    },
+    {
+      "id": "coffee_table_round_01_1k",
+      "license": "CC0-1.0",
+      "source": "PolyHaven",
+      "relative_path": "Environment/Realistic/coffee_table_round_01/coffee_table_round_01_1k.gltf"
+    },
+    {
+      "id": "ceramic_vase_01_1k",
+      "license": "CC0-1.0",
+      "source": "PolyHaven",
+      "relative_path": "Environment/Realistic/ceramic_vase_01/ceramic_vase_01_1k.gltf"
+    },
+    {
+      "id": "bench",
+      "license": "CC0-1.0",
+      "source": "KayKit-City-Builder-Bits-1.0",
+      "relative_path": "Environment/Stylized/KayKit-City-Builder-Bits-1.0/bench.gltf"
+    },
+    {
+      "id": "building_A",
+      "license": "CC0-1.0",
+      "source": "KayKit-City-Builder-Bits-1.0",
+      "relative_path": "Environment/Stylized/KayKit-City-Builder-Bits-1.0/building_A.gltf"
+    },
+    {
+      "id": "building_C",
+      "license": "CC0-1.0",
+      "source": "KayKit-City-Builder-Bits-1.0",
+      "relative_path": "Environment/Stylized/KayKit-City-Builder-Bits-1.0/building_C.gltf"
+    },
+    {
+      "id": "building_E",
+      "license": "CC0-1.0",
+      "source": "KayKit-City-Builder-Bits-1.0",
+      "relative_path": "Environment/Stylized/KayKit-City-Builder-Bits-1.0/building_E.gltf"
+    },
+    {
+      "id": "road_straight",
+      "license": "CC0-1.0",
+      "source": "KayKit-City-Builder-Bits-1.0",
+      "relative_path": "Environment/Stylized/KayKit-City-Builder-Bits-1.0/road_straight.gltf"
+    },
+    {
+      "id": "streetlight",
+      "license": "CC0-1.0",
+      "source": "KayKit-City-Builder-Bits-1.0",
+      "relative_path": "Environment/Stylized/KayKit-City-Builder-Bits-1.0/streetlight.gltf"
+    },
+    {
+      "id": "wood_floor",
+      "license": "CC0-1.0",
+      "source": "PolyHaven",
+      "channels": {
+        "diff": "Materials/wood_floor/diff.jpg",
+        "normal": "Materials/wood_floor/normal.jpg",
+        "rough": "Materials/wood_floor/rough.jpg"
+      }
+    },
+    {
+      "id": "painted_plaster_wall",
+      "license": "CC0-1.0",
+      "source": "PolyHaven",
+      "channels": {
+        "diff": "Materials/painted_plaster_wall/diff.jpg",
+        "normal": "Materials/painted_plaster_wall/normal.jpg",
+        "rough": "Materials/painted_plaster_wall/rough.jpg"
+      }
+    },
+    {
+      "id": "oak_wood_planks",
+      "license": "CC0-1.0",
+      "source": "PolyHaven",
+      "channels": {
+        "diff": "Materials/oak_wood_planks/diff.jpg",
+        "normal": "Materials/oak_wood_planks/normal.jpg",
+        "rough": "Materials/oak_wood_planks/rough.jpg"
+      }
+    },
+    {
+      "id": "stone_pavers",
+      "license": "CC0-1.0",
+      "source": "PolyHaven",
+      "channels": {
+        "diff": "Materials/stone_pavers/diff.jpg"
+      }
+    },
+    {
+      "id": "ual1_standard",
+      "license": "CC0-1.0",
+      "source": "Quaternius-UAL1-Standard",
+      "relative_path": "Animations/Quaternius/UAL1_Standard.glb"
+    },
+    {
+      "id": "m_walk_neutral",
+      "license": "MIT (Microsoft Rocketbox)",
+      "source": "Rocketbox-Animations",
+      "relative_path": "Animations/Rocketbox/m_walk_neutral.max.fbx"
+    },
+    {
+      "id": "m_run_neutral",
+      "license": "MIT (Microsoft Rocketbox)",
+      "source": "Rocketbox-Animations",
+      "relative_path": "Animations/Rocketbox/m_run_neutral.max.fbx"
+    },
+    {
+      "id": "f_walk_neutral",
+      "license": "MIT (Microsoft Rocketbox)",
+      "source": "Rocketbox-Animations",
+      "relative_path": "Animations/Rocketbox/f_walk_neutral.max.fbx"
+    },
+    {
+      "id": "f_run_neutral",
+      "license": "MIT (Microsoft Rocketbox)",
+      "source": "Rocketbox-Animations",
+      "relative_path": "Animations/Rocketbox/f_run_neutral.max.fbx"
+    },
+    {
+      "id": "Female_Adult_01_facial",
+      "license": "MIT (Microsoft Rocketbox)",
+      "source": "ParallelLifeLab/Content/ParallelLife/RealismLab/RocketboxF001"
+    },
+    {
+      "id": "SKM_Quinn_Simple / BP_ThirdPersonCharacter",
+      "license": "Epic Engine Template Content",
+      "source": "ParallelLifeLab/Content/ThirdPerson"
+    }
+  ]
+}

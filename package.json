@@ -1,0 +1,9 @@
+{
+  "name": "parallel-life-interactive-gallery",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A local-first, dependency-free playable portfolio guide",
+  "scripts": {"start": "node server.mjs", "test": "node --test tests/*.test.mjs"},
+  "engines": {"node": ">=20"}
+}

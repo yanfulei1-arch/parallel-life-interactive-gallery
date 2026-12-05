@@ -1,0 +1,94 @@
+{
+  "schema_version": "parallel-life.diegetic-portfolio-manifest.v1",
+  "manifest_id": "mock_data_swap_verification",
+  "private_media_used": false,
+  "calendar_month_label_ja": "2026年 10月 · MOCK 展示スケジュール",
+  "calendar_month_label_zh": "容器解耦测试集（替换任意测试作品数据）",
+  "blackboard_header_ja": "MOCK GALLERY · 汎用ポートフォリオ枠",
+  "blackboard_header_zh": "通用展厅测试模式 · 验证换掉内容代码照跑",
+  "blackboard_controls_line": "[WASD] Move   [E] Inspect   [Tab] Calendar   [JSON-Driven]",
+  "signpost_title_ja": "MOCK ROUTE SIGNPOST · 動的案内板",
+  "signpost_title_zh": "动态指示牌 · 由JSON配置自动重绘",
+  "gate_notice_title_ja": "MOCK GATE · データ駆動検証完了",
+  "gate_notice_title_zh": "数据驱动终点 · 容器代码零改动复用",
+  "gate_notice_body_ja": "All boards & calendar markers auto-updated from portfolio_mock_swap_manifest.json.",
+  "gate_notice_body_zh": "四块展牌与日历全由外部JSON重绘，展厅系统无需改一行代码。",
+  "exhibits": [
+    {
+      "exhibit_id": "mock_01_weather",
+      "order": 1,
+      "date_day": 5,
+      "date_label": "10/05",
+      "zone": "classroom",
+      "title_ja": "東京天気データ可視化アプリ",
+      "title_zh": "天气可视化看板 Demo",
+      "route_arrow_ja": "← Booth 1: Weather Charts",
+      "route_arrow_zh": "展位1：气象折线图示例",
+      "trigger_xy": [
+        -180.0,
+        95.0
+      ],
+      "trigger_radius_cm": 320.0,
+      "broadcast_duration_sec": 4.0,
+      "broadcast_ja": "MOCK放送 1：天気可視化テストデータへ切り替わりました。",
+      "broadcast_zh": "测试广播1：当前展位已动态替换为天气可视化演示项目。"
+    },
+    {
+      "exhibit_id": "mock_02_synth",
+      "order": 2,
+      "date_day": 11,
+      "date_label": "10/11",
+      "zone": "corridor_door",
+      "title_ja": "WebAudio シンセ実験室",
+      "title_zh": "波形合成音频工具",
+      "route_arrow_ja": "→ Booth 2: Audio Synth",
+      "route_arrow_zh": "展位2：合成器波形实验室",
+      "trigger_xy": [
+        350.0,
+        0.0
+      ],
+      "trigger_radius_cm": 220.0,
+      "broadcast_duration_sec": 3.2,
+      "broadcast_ja": "MOCK放送 2：シンセ展示ゲートを通過しました。",
+      "broadcast_zh": "测试广播2：通过音色实验门禁触发器。"
+    },
+    {
+      "exhibit_id": "mock_03_shader",
+      "order": 3,
+      "date_day": 19,
+      "date_label": "10/19",
+      "zone": "campus_teaching_bldg",
+      "title_ja": "水彩シェーダー砂箱",
+      "title_zh": "实时水彩渲染测试",
+      "route_arrow_ja": "↑ Booth 3: Water Shader",
+      "route_arrow_zh": "展位3：水面与水彩材质测试",
+      "trigger_xy": [
+        980.0,
+        0.0
+      ],
+      "trigger_radius_cm": 340.0,
+      "broadcast_duration_sec": 4.0,
+      "broadcast_ja": "MOCK放送 3：シェーダー砂箱エリアです。",
+      "broadcast_zh": "测试广播3：已到达外部渲染砂箱展位。"
+    },
+    {
+      "exhibit_id": "mock_04_arch",
+      "order": 4,
+      "date_day": 24,
+      "date_label": "10/24",
+      "zone": "campus_gate",
+      "title_ja": "建築デジタルアーカイブ",
+      "title_zh": "古建三维档案索引",
+      "route_arrow_ja": "★ Booth 4: Archive Exit",
+      "route_arrow_zh": "展位4：建筑三维档案出口",
+      "trigger_xy": [
+        1460.0,
+        0.0
+      ],
+      "trigger_radius_cm": 280.0,
+      "broadcast_duration_sec": 4.0,
+      "broadcast_ja": "MOCK放送 4：すべてのダミー展示ルートを完了しました。",
+      "broadcast_zh": "测试广播4：已完成全套测试数据游览验证。"
+    }
+  ]
+}
