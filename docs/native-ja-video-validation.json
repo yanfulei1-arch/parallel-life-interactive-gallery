@@ -1,0 +1,19 @@
+{
+  "status": "passed",
+  "duration_sec": 160.0,
+  "width": 1280,
+  "height": 720,
+  "fps": "24/1",
+  "language": "ja",
+  "audio": "none_subtitled_presentation",
+  "source": "actual_unreal_pie",
+  "crossfade_sec": 0.5,
+  "edited_chapters": true,
+  "return_verified": true,
+  "ffmpeg_decode_check": "passed",
+  "fullscreen_text_contrast_graded": true,
+  "video": "平行人生_紹介動画_日本語.mp4",
+  "bytes": 24842790,
+  "light_video": "平行人生_紹介動画_日本語_軽量.mp4",
+  "light_bytes": 9051869
+}

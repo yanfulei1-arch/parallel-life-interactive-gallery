@@ -1,33 +1,25 @@
-# 平行人生 · 现有 3D 游戏内导览
+# 平行人生 — 日本語作品紹介
 
-正式交互已接回原 Unreal 工程，在既有教室、校园、黑板、木牌与 Route-A 角色模型中运行。此前独立的 2D 网页偏离了目标，现保留在 `prototype-2d.html` 供历史参考，不是游戏实现。
+既存の Unreal 3D 教室、キャンパス、キャラクターの中で、黒板・木牌・文字の校内放送がプレイヤーを案内します。その体験を、作品集の紹介方法にしました。
 
-![现有三维教室与角色](assets/native-3d/existing_3d_classroom.png)
+[紹介ページ](https://yanfulei1-arch.github.io/parallel-life-interactive-gallery/) · [Colab で開く](https://colab.research.google.com/github/yanfulei1-arch/parallel-life-interactive-gallery/blob/main/docs/Parallel_Life_JA.ipynb) · [日本語動画](assets/native-ja/video-ja.mp4)
 
-## 本机运行
+動画は **2分40秒、日本語字幕、音声なし**。入口の扉、操作、人物と対話、環境と物語、記憶の問いかけ、出口と再開を紹介します。ページと Colab では章を選んで再生でき、黒板の画像を拡大できます。
 
-已在原工程根目录安装 `START_3D_PORTFOLIO_GUIDE.cmd`。运行后自动进入 `Lvl_PortfolioGuideV2` 编辑器试玩，保留现有模型、移动与其他游戏交互。仍是 Unreal Editor PIE 桥接原型，不是打包成品。
+Colab は紹介セルの ▶ を一度押して開きます。3D ゲーム本体は元の PC の `START_3D_PORTFOLIO_JA.cmd` から操作します。Colab 上で Unreal は動かしません。現在は Editor PIE の原型です。
 
-- WASD / 鼠标移动和观察，V 切换第一 / 第三人称。
-- 走近、正对且看得到展牌时按 E 阅读，再按 E 收起。
-- Tab 查看随身手账；阅读后盖章，墙上挂历同步变化。
-- 区域广播排队、去重；R 重听，B 声音开关，字幕保留。
-- 阅读时暂停玩家移动，收起后继续；不替玩家传送或改写游戏存档。
+## 確認したこと
 
-## 展示与接续
+- 実際の Unreal PIE で4つの案内を読み、手帳4/4、出口、同じ NPC と場面への再開、終了を確認。
+- 元のレベルファイルのハッシュは変更なし。既存の人物・環境モデルを使用。
+- FFmpeg で1280×720・24 fpsの動画を書き出し、全体のデコードを確認。
+- 1280px / 390px のブラウザで章選択、画像拡大、レイアウトを確認。
+- notebook はローカルで検証。クラウド Colab での実行は未実施。
 
-本仓库只含展示媒体、指引代码差异与验证记录，不含完整 Unreal 工程、模型原件、权重、私人证据或凭据。网页只展示真实引擎截图，不在浏览器运行 3D 游戏。
+映像は章ごとに収録・編集したもので、連続プレイを主張しません。全画面の文字には明るさ調整を加え、冒頭は同じ実機収録の安定したフレームを使っています。写真・動画の取り込みと自動構築は開発予定。終了と再開は同じ PIE 内の演出原型です。
 
-在具有原工程的环境，可检查并应用 [原工程补丁](docs/native-3d-guide.patch)，再运行 `python tools/build_native_portfolio_assets.py`。随后用已安装的 Unreal 对原工程执行补丁中的 `tools/unreal/install_native_portfolio.py`，导入材质并另存导览关卡，最后运行启动入口。纹理生成需要 Pillow，引擎内导览不依赖 Pillow。补丁依赖原关卡和模型，不会从零生成替代游戏。
+このリポジトリは展示部分のみ。完全な Unreal 工程、原モデル、重み、個人の原資料や認証情報は含みません。
 
-详见 [3D 实现与验收](docs/NATIVE_3D_PORTFOLIO_GUIDE_V2.md)。
+[日文版の実装と検証](docs/NATIVE_3D_PORTFOLIO_JA.md) · [以前の3D実装](docs/NATIVE_3D_PORTFOLIO_GUIDE_V2.md) · [素材の出典](NOTICE.md)
 
-## 实际验证
-
-- 6 项合成状态测试通过，覆盖阅读前提、拒绝理由、广播和手账状态。
-- 9 项实际 Unreal PIE 检查通过，包含保留原模型、远距拒绝、四站读取、原广播资源加载、4/4 手账与恢复移动。
-- 原关卡文件哈希不变；截图直接由 PIE 世界采集，未在后期叠加 UI。
-
-PIE 检查使用四个临时测试起点，不声称已连续走完全程；自动测试使用 `-NoSound`，未验收扬声器听感。本次没有运行 AI Provider、FFmpeg 或真人重建。
-
-Evidence、Claims/CaseGraph、GeneratedWorldPackage、TimelineSave 仍独立。参观手账只属于当前试玩，不是游戏时间线。历史 2D 说明见 [旧版说明](docs/PROTOTYPE_2D_README.md)，素材出处见 [NOTICE.md](NOTICE.md)。
+以前の2Dページは `prototype-2d.html` に残した補助スケッチであり、正式な3Dゲームではありません。

@@ -1,0 +1,41 @@
+{
+  "notebook": {
+    "nbformat": 4,
+    "code_compile": "passed",
+    "displayed_html_matches_preview": true,
+    "cloud_execution": "not_run"
+  },
+  "browser": [
+    {
+      "viewport_width": 1280,
+      "actual_viewport_width": 1280,
+      "status": "passed",
+      "duration_sec": 160,
+      "checks": [
+        "video_metadata",
+        "chapter_seek",
+        "next_chapter",
+        "image_zoom",
+        "close_zoom",
+        "no_horizontal_overflow"
+      ],
+      "screenshot": "preview-1280.png"
+    },
+    {
+      "viewport_width": 390,
+      "actual_viewport_width": 390,
+      "status": "passed",
+      "duration_sec": 160,
+      "checks": [
+        "video_metadata",
+        "chapter_seek",
+        "next_chapter",
+        "image_zoom",
+        "close_zoom",
+        "no_horizontal_overflow"
+      ],
+      "screenshot": "preview-390.png"
+    }
+  ],
+  "status": "passed"
+}
