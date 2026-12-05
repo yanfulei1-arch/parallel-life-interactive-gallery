@@ -35,6 +35,7 @@ async function loadDataset(nextKind) {
     let saved = [];
     try { saved = JSON.parse(localStorage.getItem(`pl-gallery-v1-${manifest.manifest_id}`) || '[]'); } catch { /* Fresh in-memory progress is the fallback. */ }
     const next = new Guide(manifest, saved);
+    $('broadcast').classList.remove('error');
     kind = nextKind; guide = next; player = {...START}; doorOpen = false;
     destination = null; keys.clear(); pad.clear(); chime.pause();
     $('broadcast').textContent = kind === 'mock' ? '示例展览已开放：相同的黑板、木牌、广播与日历，现在承载四件测试作品。' : '欢迎来到放学后的校园。先读教室黑板，再试着打开走廊门。广播始终提供文字字幕。';
@@ -50,6 +51,7 @@ function go(ex) {
   destination = ex;
   say(`前往：${ex.title_zh}。靠近后按 E 阅读。`, 4);
   canvas.focus({preventScroll:true});
+  canvas.scrollIntoView({behavior:'smooth',block:'center'});
 }
 function renderJournal() {
   $('count').textContent = `${guide.read.size} / ${guide.exhibits.length}`;

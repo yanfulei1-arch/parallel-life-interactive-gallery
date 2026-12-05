@@ -1,0 +1,94 @@
+--- a/tools/portfolio_exhibit_system.py
++++ b/tools/portfolio_exhibit_system.py
+@@ -235,6 +235,20 @@
+     """Data-driven spatial router + 📢 PA broadcast trigger + 📅 calendar checklist tracker."""
+ 
+     def __init__(self, manifest: dict[str, Any]) -> None:
++        ids: set[str] = set()
++        for ex in manifest.get("exhibits", []):
++            eid = ex.get("exhibit_id")
++            if not isinstance(eid, str) or not eid or eid in ids:
++                raise ValueError("Exhibit IDs must be unique non-empty strings")
++            ids.add(eid)
++            xy = ex.get("trigger_xy", [])
++            if len(xy) != 2 or not all(math.isfinite(float(v)) for v in xy):
++                raise ValueError("Trigger coordinates must contain two finite numbers")
++            if not math.isfinite(float(ex["trigger_radius_cm"])) or float(ex["trigger_radius_cm"]) <= 0:
++                raise ValueError("Trigger radius must be positive and finite")
++            dur = float(ex.get("broadcast_duration_sec", 4.0))
++            if not math.isfinite(dur) or dur <= 0:
++                raise ValueError("Broadcast duration must be positive and finite")
+         self.manifest = manifest
+         self.exhibits: list[dict[str, Any]] = sorted(
+             list(manifest.get("exhibits", [])), key=lambda e: int(e.get("order", 0))
+@@ -247,12 +261,15 @@
+         self.active_broadcast: dict[str, Any] | None = None
+         self.broadcast_remaining_sec: float = 0.0
+         self.current_exhibit_id: str | None = None
++        self.broadcast_queue: list[dict[str, Any]] = []
+ 
+     def toggle_calendar(self) -> bool:
+         self.calendar_expanded = not self.calendar_expanded
+         return self.calendar_expanded
+ 
+     def step(self, player_x: float, player_y: float, dt_sec: float) -> dict[str, Any]:
++        if not all(math.isfinite(float(v)) for v in (player_x, player_y, dt_sec)):
++            raise ValueError("Player coordinates and dt must be finite")
+         dt = max(0.0, float(dt_sec))
+         self.elapsed_sec += dt
+         if self.broadcast_remaining_sec > 0.0:
+@@ -264,6 +281,7 @@
+         newly_visited: str | None = None
+         active_zone_exhibit: dict[str, Any] | None = None
+         best_dist = float("inf")
++        self.current_exhibit_id = None
+ 
+         for ex in self.exhibits:
+             tx, ty = float(ex["trigger_xy"][0]), float(ex["trigger_xy"][1])
+@@ -280,30 +298,32 @@
+                 self.visited_ids.add(eid)
+                 self.visited_order.append(eid)
+                 newly_visited = eid
+-                chime_fired = True
+-                dur = float(active_zone_exhibit.get("broadcast_duration_sec", 4.0))
+-                self.broadcast_remaining_sec = dur
+-                self.active_broadcast = {
+-                    "exhibit_id": eid,
+-                    "date_label": str(active_zone_exhibit["date_label"]),
+-                    "title_ja": str(active_zone_exhibit["title_ja"]),
+-                    "title_zh": str(active_zone_exhibit["title_zh"]),
+-                    "broadcast_ja": str(active_zone_exhibit["broadcast_ja"]),
+-                    "broadcast_zh": str(active_zone_exhibit["broadcast_zh"]),
+-                    "remaining_sec": round(dur, 3),
+-                }
++                self.broadcast_queue.append(active_zone_exhibit)
+                 self.events.append(
+                     {
+                         "t_sec": round(self.elapsed_sec, 3),
+-                        "event_type": "pa_broadcast_triggered",
++                        "event_type": "exhibit_zone_entered",
+                         "exhibit_id": eid,
+                         "date_label": str(active_zone_exhibit["date_label"]),
+                         "player_xy": [round(float(player_x), 1), round(float(player_y), 1)],
+                         "broadcast_ja": str(active_zone_exhibit["broadcast_ja"]),
+                         "broadcast_zh": str(active_zone_exhibit["broadcast_zh"]),
+-                        "chime_triggered": True,
++                        "chime_triggered": False,
+                     }
+                 )
++
++        if self.active_broadcast is None and self.broadcast_queue:
++            ex = self.broadcast_queue.pop(0)
++            dur = float(ex.get("broadcast_duration_sec", 4.0))
++            self.broadcast_remaining_sec = dur
++            self.active_broadcast = {key: str(ex[key]) for key in (
++                "exhibit_id", "date_label", "title_ja", "title_zh", "broadcast_ja", "broadcast_zh"
++            )}
++            chime_fired = True
++            self.events.append({"t_sec": round(self.elapsed_sec, 3),
++                                "event_type": "pa_broadcast_triggered",
++                                "exhibit_id": str(ex["exhibit_id"]),
++                                "chime_triggered": True})
+ 
+         if self.active_broadcast is not None:
+             self.active_broadcast = dict(self.active_broadcast)
