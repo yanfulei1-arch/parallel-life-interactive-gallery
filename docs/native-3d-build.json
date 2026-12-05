@@ -1,0 +1,11 @@
+{
+  "status": "passed",
+  "existing_models_replaced": false,
+  "source_level": "/Game/ParallelLife/RoomSliceV1/Maps/Lvl_StaticRoomV1",
+  "guide_level": "/Game/ParallelLife/RoomSliceV1/Maps/Lvl_PortfolioGuideV2",
+  "original_level_hash_unchanged": true,
+  "original_sha256": "f81f91741038b7f9b10740969b12005218ae663c178d71dee642ce44159c4022",
+  "material_count": 49,
+  "guide_actor_count": 365,
+  "preserved_character_assets": true
+}

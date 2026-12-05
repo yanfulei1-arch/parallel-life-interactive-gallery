@@ -1,0 +1,727 @@
+--- a/tools/unreal/room_slice_runtime.py
++++ b/tools/unreal/room_slice_runtime.py
+@@ -38,7 +38,9 @@
+ )
+ from room_slice_resolver import resolve_paths  # noqa: E402
+ 
+-MAP_PATH = "/Game/ParallelLife/RoomSliceV1/Maps/Lvl_StaticRoomV1"
++import native_portfolio_guide as native_guide
++
++MAP_PATH = "/Game/ParallelLife/RoomSliceV1/Maps/Lvl_PortfolioGuideV2" if native_guide.enabled() else "/Game/ParallelLife/RoomSliceV1/Maps/Lvl_StaticRoomV1"
+ 
+ _RT: dict[str, Any] = {
+     "handle": None,
+@@ -1223,6 +1225,9 @@
+ 
+ 
+ def _find_best_interactable(sess: dict[str, Any]) -> tuple[str, Any, str]:
++    guide_choice = native_guide.interactable(sess)
++    if guide_choice is not None:
++        return guide_choice
+     ploc = sess["pawn"].get_actor_location()
+     mono = sess["config"]["interactions"]["monologue_transition"]
+     if mono.get("active"):
+@@ -1290,6 +1295,8 @@
+ 
+ 
+ def _print_manual_hud(sess: dict[str, Any], dt: float) -> None:
++    if sess.get("native_guide_ui"):
++        return
+     sess["hud_elapsed"] = float(sess.get("hud_elapsed", 0.0)) + dt
+     if sess["hud_elapsed"] < 0.2:
+         return
+@@ -1575,6 +1582,7 @@
+     _set_cluster_active(sess, "school", True)
+     _set_cluster_active(sess, "home", False)
+     _set_cluster_active(sess, "blank_slot", False)
++    native_guide.setup(sess)
+     return sess
+ 
+ 
+@@ -1681,9 +1689,12 @@
+     if pressed.get("tab") and sess.get("portfolio_guide") is not None:
+         sess["portfolio_guide"].toggle_calendar()
+ 
++    native_guide.extra_keys(sess, pressed)
+     if pressed["e"]:
+         kind, payload, _ = _find_best_interactable(sess)
+-        if kind == "monologue_next":
++        if kind.startswith("guide_"):
++            native_guide.handle(sess, kind, payload)
++        elif kind == "monologue_next":
+             _advance_monologue_frame(sess)
+         elif kind == "stand":
+             _execute_stand(sess, "player")
+@@ -1945,7 +1956,8 @@
+     ploc = pawn.get_actor_location()
+     step = guide.step(float(ploc.x), float(ploc.y), dt_sec)
+     sess["last_guide_step"] = step
+-    if step.get("chime_fired"):
++    native_guide.update(sess, step)
++    if step.get("chime_fired") and not sess.get("native_guide_ui"):
+         try:
+             sw = unreal.load_asset("/Game/ParallelLife/RoomSliceV1/Audio/SW_SchoolBroadcastChime")
+             if sw is not None:
+--- a/game/unreal/ParallelLifeLab/Content/Python/init_unreal.py
++++ b/game/unreal/ParallelLifeLab/Content/Python/init_unreal.py
+@@ -11,6 +11,9 @@
+     if '-plbuildstaticroom' in cmd:
+         import build_static_room_v1
+         build_static_room_v1.main()
++    elif '-plnativeguide' in cmd:
++        import native_portfolio_playtest
++        native_portfolio_playtest.start(interactive='-plnativeguidetest' not in cmd)
+     elif '-plroomslicesmoke' in cmd or '-plroomslicevideo' in cmd or '-plroomslice' in cmd or is_room_slice_project:
+         import room_slice_runtime
+         room_slice_runtime.start()
+--- /dev/null
++++ b/tools/native_portfolio_state.py
+@@ -0,0 +1,94 @@
++"""Pure authored guide state. No Pillow, Unreal, AI, evidence or game-save dependency."""
++from __future__ import annotations
++import math
++from typing import Any
++
++
++class NativePortfolioGuide:
++    def __init__(self, manifest: dict[str, Any]):
++        self.manifest = manifest
++        self.exhibits = sorted(manifest['exhibits'], key=lambda ex: ex['order'])
++        ids = [ex['exhibit_id'] for ex in self.exhibits]
++        if len(ids) != len(set(ids)) or not ids:
++            raise ValueError('Unique guide IDs required')
++        self.visited_ids: set[str] = set()
++        self.visited_order: list[str] = []
++        self.read_ids: set[str] = set()
++        self.events: list[dict[str, Any]] = []
++        self.elapsed_sec = 0.0
++        self.calendar_expanded = False
++        self.reading_id: str | None = None
++        self.current_exhibit_id: str | None = None
++        self.active_broadcast: dict[str, Any] | None = None
++        self.broadcast_remaining_sec = 0.0
++        self.queue: list[dict[str, Any]] = []
++        self.muted = False
++
++    def toggle_calendar(self) -> bool:
++        self.reading_id = None
++        self.calendar_expanded = not self.calendar_expanded
++        return self.calendar_expanded
++
++    def close_reader(self) -> None:
++        self.reading_id = None
++        self.calendar_expanded = False
++
++    @property
++    def read_mask(self) -> int:
++        return sum(1 << i for i, ex in enumerate(self.exhibits) if ex['exhibit_id'] in self.read_ids)
++
++    def inspect(self, exhibit_id: str, distance_cm: float, facing_dot: float, visible: bool,
++                *, seated: bool = False, busy: bool = False) -> dict[str, Any]:
++        ex = next((ex for ex in self.exhibits if ex['exhibit_id'] == exhibit_id), None)
++        if ex is None:
++            return {'ok':False,'reason':'unknown_board'}
++        if not math.isfinite(distance_cm) or distance_cm < 0 or distance_cm > ex.get('read_radius_cm',240):
++            return {'ok':False,'reason':'walk_closer'}
++        if not math.isfinite(facing_dot) or facing_dot < 0.35 or not visible:
++            return {'ok':False,'reason':'face_visible_board'}
++        if seated or busy:
++            return {'ok':False,'reason':'finish_current_action'}
++        self.calendar_expanded = False
++        self.reading_id = exhibit_id
++        first_read = exhibit_id not in self.read_ids
++        self.read_ids.add(exhibit_id)
++        self.events.append({'type':'guide_read','id':exhibit_id,'first_read':first_read,'t':round(self.elapsed_sec,3)})
++        return {'ok':True,'reason':'opened','first_read':first_read}
++
++    def step(self, player_x: float, player_y: float, dt_sec: float) -> dict[str, Any]:
++        if not all(math.isfinite(v) for v in (player_x,player_y,dt_sec)):
++            raise ValueError('Finite engine coordinates and timestep required')
++        dt = max(0.0,dt_sec)
++        self.elapsed_sec += dt
++        if self.active_broadcast:
++            self.broadcast_remaining_sec = max(0.0,self.broadcast_remaining_sec-dt)
++            if self.broadcast_remaining_sec == 0:
++                self.active_broadcast = None
++        inside = [ex for ex in self.exhibits if math.hypot(player_x-ex['trigger_xy'][0],player_y-ex['trigger_xy'][1]) <= ex['trigger_radius_cm']]
++        inside.sort(key=lambda ex:math.hypot(player_x-ex['trigger_xy'][0],player_y-ex['trigger_xy'][1]))
++        current = inside[0] if inside else None
++        self.current_exhibit_id = current['exhibit_id'] if current else None
++        new = None
++        if current and current['exhibit_id'] not in self.visited_ids:
++            new = current['exhibit_id']
++            self.visited_ids.add(new)
++            self.visited_order.append(new)
++            self.queue.append(current)
++        chime = False
++        if self.active_broadcast is None and self.queue:
++            ex = self.queue.pop(0)
++            self.broadcast_remaining_sec = float(ex.get('broadcast_duration_sec',8.0))
++            self.active_broadcast = dict(ex)
++            chime = not self.muted
++            self.events.append({'type':'broadcast_started','id':ex['exhibit_id'],'t':round(self.elapsed_sec,3)})
++        if self.active_broadcast:
++            self.active_broadcast['remaining_sec'] = self.broadcast_remaining_sec
++        return {'current_exhibit_id':self.current_exhibit_id,'newly_visited':new,'chime_fired':chime,
++                'active_broadcast':self.active_broadcast,'visited_count':len(self.visited_ids),
++                'total_exhibits':len(self.exhibits),'visited_dates':[ex['date_label'] for ex in self.exhibits if ex['exhibit_id'] in self.visited_ids],
++                'read_count':len(self.read_ids),'read_mask':self.read_mask,'calendar_expanded':self.calendar_expanded,
++                'checklist':[{'exhibit_id':ex['exhibit_id'],'date_label':ex['date_label'],'title_zh':ex['title_zh'],
++                              'title_ja':ex['title_ja'],'visited':ex['exhibit_id'] in self.read_ids} for ex in self.exhibits]}
++
++    def format_calendar_hud(self) -> str:
++        return f'3D Guide {len(self.read_ids)}/{len(self.exhibits)} | Tab: notebook | E: read / close'
+--- /dev/null
++++ b/tools/unreal/native_portfolio_guide.py
+@@ -0,0 +1,139 @@
++"""Interact with existing 3D scene boards; show a movable in-engine notebook and PA subtitles.
++
++Editor PIE adapter only. No website, provider request, evidence mutation or game-save write.
++"""
++from __future__ import annotations
++import json
++import math
++from pathlib import Path
++import unreal
++from native_portfolio_state import NativePortfolioGuide
++
++DEST='/Game/ParallelLife/PortfolioGuideV2/Materials/MI_'
++
++def enabled():
++    return '-plnativeguide' in unreal.SystemLibrary.get_command_line().lower()
++
++def setup(sess):
++    if not enabled():return
++    actors={a.get_actor_label():a for a in unreal.GameplayStatics.get_all_actors_of_class(sess['world'],unreal.Actor)}
++    root=Path(unreal.Paths.project_dir()).resolve().parents[2]
++    manifest=json.loads((root/'outputs'/'native-guide-v2'/'manifest.json').read_text(encoding='utf-8'))
++    required=[ex['actor_label'] for ex in manifest['exhibits']]+['PL_NativeGuide_Reader','PL_NativeGuide_Broadcast','PL_NativeGuide_Prompt','PL_ClassroomCalendarBoard']
++    missing=[name for name in required if name not in actors]
++    if missing:raise RuntimeError('Missing 3D guide actors: '+', '.join(missing))
++    sess['portfolio_guide']=NativePortfolioGuide(manifest)
++    sess['native_guide_ui']={'actors':actors,'materials':{},'keys':{},'move_locked':False,'last_choice':None,'shown_broadcast':None}
++    for name in ('r','b'):
++        key=unreal.Key();key.set_editor_property('key_name',name.upper());sess['keys'][name]=key
++    sess['prev_keys']['r']=False;sess['prev_keys']['b']=False
++    unreal.log('PL_NATIVE_GUIDE_READY existing_model='+str(sess.get('player_mesh_mode')))
++
++def _camera(sess):
++    camera=unreal.GameplayStatics.get_player_camera_manager(sess['world'],0)
++    return camera.get_camera_location(),camera.get_camera_rotation()
++
++def _metrics(sess,actor):
++    p=sess['pawn'].get_actor_location();target=actor.get_actor_location()
++    distance=math.sqrt((p.x-target.x)**2+(p.y-target.y)**2+(p.z-target.z)**2)
++    cam,rot=_camera(sess);delta=target-cam
++    length=max(1.0,math.sqrt(delta.x**2+delta.y**2+delta.z**2))
++    forward=unreal.MathLibrary.get_forward_vector(rot)
++    dot=(forward.x*delta.x+forward.y*delta.y+forward.z*delta.z)/length
++    visible=True
++    if distance<260 and dot>.35:
++        # Stop just before the plaque to avoid hitting its wooden backing. Characters are ignored.
++        endpoint=target-delta*(8.0/length)
++        hit=unreal.SystemLibrary.line_trace_single(sess['world'],cam,endpoint,unreal.TraceTypeQuery.TRACE_TYPE_QUERY1,
++            False,[a for a in (sess['pawn'],sess.get('npc_actor')) if a is not None],unreal.DrawDebugTrace.NONE,True)
++        visible=hit is None
++    return distance,dot,visible
++
++def interactable(sess):
++    ui=sess.get('native_guide_ui')
++    if not ui:return None
++    guide=sess['portfolio_guide']
++    if guide.calendar_expanded or guide.reading_id:
++        return ('guide_close',None,'[E] Close guide / [Tab] Notebook')
++    if sess['actor_seated']['player'] or sess.get('dialogue_open') or sess['config']['interactions']['monologue_transition'].get('active'):
++        return None
++    choices=[]
++    for ex in guide.exhibits:
++        actor=ui['actors'][ex['actor_label']]
++        distance,dot,visible=_metrics(sess,actor)
++        if distance<=ex['read_radius_cm'] and dot>=.35 and visible:
++            choices.append((distance,('guide_read',ex['exhibit_id'],'[E] Read 3D signboard')))
++    cal=ui['actors']['PL_ClassroomCalendarBoard']
++    distance,dot,visible=_metrics(sess,cal)
++    if distance<=220 and dot>=.35 and visible:choices.append((distance,('guide_calendar',None,'[E] Open calendar')))
++    choices.sort(key=lambda item:item[0])
++    choice=choices[0][1] if choices else None
++    ui['last_choice']=choice
++    return choice
++
++def handle(sess,kind,payload=None):
++    guide=sess['portfolio_guide']
++    if kind=='guide_close':guide.close_reader();return {'ok':True}
++    if kind=='guide_calendar':guide.toggle_calendar();return {'ok':True}
++    if kind=='guide_read':
++        ex=next(e for e in guide.exhibits if e['exhibit_id']==payload)
++        distance,dot,visible=_metrics(sess,sess['native_guide_ui']['actors'][ex['actor_label']])
++        return guide.inspect(payload,distance,dot,visible,seated=sess['actor_seated']['player'],busy=sess.get('dialogue_open',False))
++    return {'ok':False,'reason':'unsupported_action'}
++
++def extra_keys(sess,pressed):
++    if not sess.get('native_guide_ui'):return
++    guide=sess['portfolio_guide']
++    if pressed.get('b'):guide.muted=not guide.muted
++    if pressed.get('r') and guide.current_exhibit_id:
++        ex=next(e for e in guide.exhibits if e['exhibit_id']==guide.current_exhibit_id)
++        guide.active_broadcast=dict(ex);guide.broadcast_remaining_sec=ex['broadcast_duration_sec']
++        _sound(sess,ex)
++
++def _material(sess,actor,key):
++    ui=sess['native_guide_ui'];label=actor.get_actor_label()
++    if ui['keys'].get(label)==key:return
++    material=ui['materials'].get(key)
++    if material is None:
++        material=unreal.load_asset(DEST+key)
++        if material is None:raise RuntimeError('Missing guide page material: '+key)
++        ui['materials'][key]=material
++    actor.static_mesh_component.set_material(0,material)
++    ui['keys'][label]=key
++
++def _panel(sess,label,key,offset,size):
++    actor=sess['native_guide_ui']['actors'][label]
++    if key is None:actor.set_actor_hidden_in_game(True);return
++    cam,rot=_camera(sess)
++    forward=unreal.MathLibrary.get_forward_vector(rot);right=unreal.MathLibrary.get_right_vector(rot);up=unreal.MathLibrary.get_up_vector(rot)
++    pos=cam+forward*offset[0]+right*offset[1]+up*offset[2]
++    actor.set_actor_location_and_rotation(pos,rot,False,False)
++    actor.set_actor_scale3d(unreal.Vector(.005,size[0]/100,size[1]/100))
++    _material(sess,actor,key);actor.set_actor_hidden_in_game(False)
++
++def _sound(sess,ex):
++    if sess['portfolio_guide'].muted:return
++    sound=unreal.load_asset('/Game/ParallelLife/RoomSliceV1/Audio/SW_SchoolBroadcastChime')
++    if sound is not None:
++        speaker=sess['native_guide_ui']['actors'].get('PL_Speaker_Classroom' if ex['order']<=2 else 'PL_Speaker_Campus')
++        loc=speaker.get_actor_location() if speaker else sess['pawn'].get_actor_location()
++        unreal.GameplayStatics.play_sound_at_location(sess['world'],sound,loc,unreal.Rotator(),.4)
++
++def update(sess,step):
++    ui=sess.get('native_guide_ui')
++    if not ui:return
++    guide=sess['portfolio_guide']
++    locked=guide.calendar_expanded or bool(guide.reading_id)
++    if locked!=ui['move_locked']:
++        sess['controller'].set_ignore_move_input(locked)
++        if locked:sess['movement'].stop_movement_immediately()
++        ui['move_locked']=locked
++    _material(sess,ui['actors']['PL_ClassroomCalendarBoard'],f'wall_calendar_{guide.read_mask:02}')
++    key=f'journal_{guide.read_mask:02}' if guide.calendar_expanded else ('read_'+guide.reading_id if guide.reading_id else None)
++    _panel(sess,'PL_NativeGuide_Reader',key,(80,0,0),(92,57.5))
++    broadcast=step.get('active_broadcast')
++    if step.get('chime_fired') and broadcast:_sound(sess,broadcast)
++    _panel(sess,'PL_NativeGuide_Broadcast','broadcast_'+broadcast['exhibit_id'] if broadcast and not locked else None,(95,0,-31),(99,25.5))
++    choice=interactable(sess)
++    prompt='close' if locked else 'calendar' if choice and choice[0]=='guide_calendar' else 'read' if choice else 'start' if len(guide.read_ids)==0 else 'closer'
++    _panel(sess,'PL_NativeGuide_Prompt','prompt_'+prompt,(93,0,-39 if not broadcast or locked else 39),(85,12.6))
+--- /dev/null
++++ b/tools/unreal/native_portfolio_playtest.py
+@@ -0,0 +1,134 @@
++"""Actual PIE acceptance in the existing 3D scene; fixture placement is explicitly logged."""
++from __future__ import annotations
++import json
++from pathlib import Path
++import traceback
++import unreal
++import room_slice_runtime as rt
++import native_portfolio_guide as guide_ui
++
++MAP='/Game/ParallelLife/RoomSliceV1/Maps/Lvl_PortfolioGuideV2'
++HANDLE=None
++STATE={}
++
++def start(interactive=False):
++    global HANDLE,STATE
++    levels=unreal.get_editor_subsystem(unreal.LevelEditorSubsystem)
++    editor=unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem)
++    root=Path(unreal.Paths.project_dir()).resolve().parents[2]
++    out=root/'outputs'/'native-guide-v2';out.mkdir(parents=True,exist_ok=True)
++    STATE={'phase':'boot','elapsed':0.0,'interactive':interactive,'out':out,'checks':[],'index':0,'screenshots':[]}
++
++    def finish(status,error=None):
++        report={'status':status,'mode':'editor_pie_actual_3d','existing_model':STATE.get('model'),
++                'fixture_placements':True,'continuous_walkthrough_tested':False,
++                'checks':STATE['checks'],'screenshots':STATE['screenshots'],'error':error}
++        if STATE.get('sess'):
++            g=STATE['sess']['portfolio_guide'];report['read_count']=len(g.read_ids);report['events']=g.events
++        (out/'pie-guide-test.json').write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf-8')
++        unreal.log('PL_NATIVE_GUIDE_TEST '+status)
++        if HANDLE:unreal.unregister_slate_post_tick_callback(HANDLE)
++        levels.editor_request_end_play();unreal.SystemLibrary.quit_editor()
++
++    def capture(sess,name):
++        actor=sess['native_guide_ui']['actors'].get('PL_NativeGuide_Capture')
++        if actor is None:raise RuntimeError('Missing 3D capture actor')
++        comp=actor.get_component_by_class(unreal.SceneCaptureComponent2D)
++        if not STATE.get('target'):
++            STATE['target']=unreal.RenderingLibrary.create_render_target2d(sess['world'],1280,800,unreal.TextureRenderTargetFormat.RTF_RGBA8)
++            comp.texture_target=STATE['target'];comp.capture_source=unreal.SceneCaptureSource.SCS_FINAL_COLOR_LDR
++            comp.capture_every_frame=False;comp.capture_on_movement=False
++        cam=unreal.GameplayStatics.get_player_camera_manager(sess['world'],0)
++        comp.hidden_actors=[sess['pawn']] if sess['cam_state']['active_mode']=='first_person' else []
++        actor.set_actor_location_and_rotation(cam.get_camera_location(),cam.get_camera_rotation(),False,False)
++        comp.fov_angle=cam.get_fov_angle();comp.capture_scene()
++        unreal.RenderingLibrary.export_render_target(sess['world'],STATE['target'],str(out),name+'.png')
++        STATE['screenshots'].append(name+'.png')
++
++    def fixture(sess,index):
++        ex=sess['portfolio_guide'].exhibits[index]
++        sess['portfolio_guide'].close_reader()
++        sess['controller'].set_ignore_move_input(False);sess['native_guide_ui']['move_locked']=False
++        board=sess['native_guide_ui']['actors'][ex['actor_label']]
++        target=board.get_actor_location()
++        position=target+board.get_actor_forward_vector()*180
++        position.z=92
++        sess['pawn'].set_actor_location(position,False,True)
++        loc=sess['pawn'].get_actor_location()+unreal.Vector(0,0,65)
++        rot=unreal.MathLibrary.find_look_at_rotation(loc,target)
++        sess['controller'].set_control_rotation(rot)
++        STATE['phase']='settle';STATE['elapsed']=0.0
++
++    def tick(dt):
++        try:
++            STATE['elapsed']+=min(max(float(dt),0),.1)
++            if STATE['phase']=='boot':
++                if STATE['elapsed']<2:return
++                if not levels.load_level(MAP):raise RuntimeError('Cannot load existing-model guide scene')
++                levels.editor_request_begin_play();STATE['phase']='wait';STATE['elapsed']=0;return
++            if STATE['phase']=='wait':
++                world=editor.get_game_world()
++                if world is None:
++                    if STATE['elapsed']>60:raise RuntimeError('PIE start timeout')
++                    return
++                sess=rt._setup_pie_session(world,False);STATE['sess']=sess;STATE['model']=sess.get('player_mesh_mode')
++                if interactive:
++                    STATE['phase']='manual';unreal.log('PL_NATIVE_GUIDE_INTERACTIVE_READY');return
++                STATE['checks'].append({'check':'existing_3d_model','value':STATE['model'],'passed':STATE['model']=='vroid_route_a'})
++                result=guide_ui.handle(sess,'guide_read','gate')
++                if result.get('ok'):raise RuntimeError('Remote guide read was not rejected')
++                STATE['checks'].append({'check':'remote_read_refused','passed':True})
++                STATE['checks'].append({'check':'broadcast_sound_loaded','passed':unreal.load_asset('/Game/ParallelLife/RoomSliceV1/Audio/SW_SchoolBroadcastChime') is not None})
++                STATE['phase']='overview';STATE['elapsed']=0;return
++            sess=STATE['sess'];delta=min(max(float(dt),0),.1)
++            sess['pie_elapsed']+=delta
++            if STATE['phase']=='manual':
++                sess['config']=rt.step_environment_clock(sess['config'],delta)
++                rt._apply_environment_to_unreal(sess['config'],sun_actor=sess['sun_actor'],wind_actor=sess['wind_actor'],ribbon_actor=sess['ribbon_actor'])
++                rt._poll_manual_commands(sess);rt._handle_manual_keys(sess,delta)
++            rt._update_doors_and_props(sess,delta);rt._update_player_animation(sess)
++            rt._step_diegetic_portfolio(sess,delta)
++            if STATE['phase']=='overview' and STATE['elapsed']>1.5:
++                capture(sess,'existing_3d_classroom')
++                change=rt._apply_camera_mode_to_unreal(sess['cam_state'],target_mode='first_person',pawn=sess['pawn'],controller=sess['controller'],
++                    movement=sess['movement'],mesh=sess['mesh'],spring_arm=sess['spring_arm'],follow_cam=sess['follow_cam'],fp_cam=sess['fp_cam'],
++                    default_arm_target_offset=sess['default_arm_target_offset'],default_arm_rel_loc=sess['default_arm_rel_loc'],
++                    default_follow_rel_loc=sess['default_follow_rel_loc'],player_seated=False)
++                sess['cam_state']=change['camera_state'];fixture(sess,0);return
++            if STATE['phase']=='manual':
++                rt._print_manual_hud(sess,delta)
++                return
++            if STATE['phase']=='settle' and STATE['elapsed']>1.7:
++                ex=sess['portfolio_guide'].exhibits[STATE['index']]
++                capture(sess,'station_'+ex['exhibit_id']+'_world')
++                result=guide_ui.handle(sess,'guide_read',ex['exhibit_id'])
++                if not result.get('ok'):
++                    raise RuntimeError('3D sign read failed: '+ex['exhibit_id']+' '+str(result)+' metrics='+str(guide_ui._metrics(sess,sess['native_guide_ui']['actors'][ex['actor_label']])))
++                STATE['checks'].append({'check':'read_'+ex['exhibit_id'],'passed':True})
++                STATE['phase']='reader';STATE['elapsed']=0;return
++            if STATE['phase']=='reader' and STATE['elapsed']>1:
++                ex=sess['portfolio_guide'].exhibits[STATE['index']]
++                capture(sess,'station_'+ex['exhibit_id']+'_reader')
++                if not sess['native_guide_ui']['move_locked']:raise RuntimeError('Reader did not pause movement')
++                guide_ui.handle(sess,'guide_close')
++                STATE['index']+=1
++                if STATE['index']<4:fixture(sess,STATE['index'])
++                else:sess['portfolio_guide'].toggle_calendar();STATE['phase']='journal';STATE['elapsed']=0
++                return
++            if STATE['phase']=='journal' and STATE['elapsed']>1.0:
++                capture(sess,'journal_4_of_4')
++                if sess['portfolio_guide'].read_mask!=15:raise RuntimeError('Read checklist mismatch')
++                STATE['checks'].append({'check':'calendar_4_of_4','passed':True})
++                guide_ui.handle(sess,'guide_close');STATE['phase']='resume';STATE['elapsed']=0;return
++            if STATE['phase']=='resume' and STATE['elapsed']>.5:
++                if sess['native_guide_ui']['move_locked']:raise RuntimeError('Movement did not resume')
++                STATE['checks'].append({'check':'movement_resumed','passed':True})
++                finish('passed')
++        except Exception as exc:
++            unreal.log_error('PL_NATIVE_GUIDE_TEST_ERR '+traceback.format_exc())
++            if interactive:
++                (out/'interactive-error.json').write_text(json.dumps({'error':str(exc),'traceback':traceback.format_exc()},ensure_ascii=False),encoding='utf-8')
++                if HANDLE:unreal.unregister_slate_post_tick_callback(HANDLE)
++            else:finish('failed',str(exc))
++
++    HANDLE=unreal.register_slate_post_tick_callback(tick)
+--- /dev/null
++++ b/START_3D_PORTFOLIO_GUIDE.cmd
+@@ -0,0 +1,4 @@
++@echo off
++setlocal
++start "Parallel Life 3D Guide" "C:\Program Files\Epic Games\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" "%~dp0game\unreal\ParallelLifeLab\ParallelLifeRoomSlice.uproject" -PLNativeGuide -NoSplash -NoP4 -windowed -ResX=1440 -ResY=900
++endlocal
+--- /dev/null
++++ b/tools/build_native_portfolio_assets.py
+@@ -0,0 +1,85 @@
++"""Generate authored 3D sign and notebook textures outside Unreal's embedded Python."""
++from __future__ import annotations
++import json
++from pathlib import Path
++import sys
++from PIL import Image, ImageDraw, ImageFont
++
++ROOT = Path(__file__).resolve().parents[1]
++OUT = ROOT/'outputs'/'native-guide-v2'
++DATA = [
++    ('classroom','教室黑板 · 从这里开始','PL_ClassroomBlackboardFace',[245,180],
++     '先观察，再开始这一次放学后的探索。',
++     ['WASD 移动；鼠标观察；V 切换第一 / 第三人称。','靠近黑板或木牌，正对它按 E 阅读；再按 E 收起。','走到右侧走廊门，按 E 开门，再沿石板路去教学楼。','按 Tab 随时翻开日程手账；阅读展牌后才会盖章。'],
++     '欢迎来到教室。请先看北墙黑板：走近、正对黑板按 E 阅读。右侧挂历也可以查看日程。'),
++    ('door','走廊门 · 先开门，再通行','PL_GuideDoorRules',[290,0],
++     '空间本身也有规则。',
++     ['走近门后按 E 开关；门打开后从门洞中间走过。','坐下时先按 E 起身；门口被占用时不要强行关门。','走出教室后沿主路向前，找教学楼前的木质指示牌。','指引只记录参观进度，不会替你移动、传送或改写存档。'],
++     '前方是走廊门。走近按 E 打开；穿过门洞，沿主路去教学楼前的木牌。'),
++    ('campus','教学楼木牌 · 沿路找到下一站','PL_CampusGuidePost_Face',[1110,100],
++     '把说明放进校园，而不是放到另一个网页里。',
++     ['你面前的木牌、教学楼和人物均沿用现有三维场景。','沿石板主路走向校门，不必进入草坪或绕到建筑背面。','到达区域会听到广播铃声，并出现同步的文字提示。','可按 R 重听附近广播；B 开关广播声音，字幕仍保留。'],
++     '这里是第一教学楼。读完面前的木牌，继续沿石板主路走向校门公告。'),
++    ('gate','校门公告 · 收好这一天的发现','PL_CampusGateGuide_Face',[1460,0],
++     '这一站是导览终点，游戏仍可以继续。',
++     ['先正对校门公告按 E 阅读，再按 Tab 回看手账盖章。','所有展点都可以返回；阅读不会强迫你触发回家转场。','如果想继续现有游戏，收起手账后再使用原本的校门交互。','当前为 Unreal 编辑器试玩桥接原型；不冒充打包成品或 AI 重建。'],
++     '已到校门。请阅读公告，再打开日程手账回看记录。你可以继续游戏，也可以原路返回。')
++]
++
++def font(size,bold=False):
++    return ImageFont.truetype(r'C:\Windows\Fonts\msyhbd.ttc' if bold else r'C:\Windows\Fonts\msyh.ttc',size)
++
++def lines(draw,text,xy,width,ft,color,spacing=16):
++    x,y=xy; line=''
++    for ch in text:
++        if ch=='\n' or draw.textlength(line+ch,font=ft)>width:
++            draw.text((x,y),line,font=ft,fill=color);y+=ft.size+spacing;line='' if ch=='\n' else ch
++        else: line+=ch
++    if line: draw.text((x,y),line,font=ft,fill=color);y+=ft.size+spacing
++    return y
++
++def page(title,subtitle,body,path,*,wood=False,size=(1280,800),footer='[E] 收起阅读    [Tab] 日程手账    ·    当前关卡内导览'):
++    bg=(35,61,49) if wood else (245,240,220);ink=(245,237,200) if wood else (38,66,54)
++    img=Image.new('RGB',size,bg);d=ImageDraw.Draw(img);w,h=size
++    if h < 400:
++        d.rectangle((3,3,w-4,h-4),outline=(171,132,79),width=3)
++        d.text((32,18),'平行人生  /  校园导览',font=font(18),fill=(151,113,61))
++        d.text((32,52),title,font=font(34,True),fill=ink)
++        y=104
++        for item in body:
++            y=lines(d,item,(32,y),w-64,font(28),ink,10)
++        d.text((32,h-36),footer,font=font(19),fill=(151,113,61))
++        img.save(path)
++        return
++    d.rectangle((12,12,w-13,h-13),outline=(171,132,79),width=12 if wood else 4)
++    d.text((56,48),'平行人生  /  放学后校园导览',font=font(24),fill=(190,161,103))
++    y=lines(d,title,(56,106),w-112,font(43,True),ink)
++    y=lines(d,subtitle,(56,y+12),w-112,font(27),ink)+24
++    d.line((56,y,w-56,y),fill=(148,154,119),width=2);y+=30
++    for i,item in enumerate(body):
++        y=lines(d,f'{i+1:02}  {item}',(60,y),w-130,font(29),ink,14)+18
++    d.text((56,h-66),footer,font=font(22),fill=(151,113,61))
++    img.save(path)
++
++def build():
++    tex=OUT/'textures';tex.mkdir(parents=True,exist_ok=True)
++    exs=[]
++    for index,(eid,title,actor,xy,subtitle,body,broadcast) in enumerate(DATA):
++        ex={'exhibit_id':eid,'order':index+1,'date_label':f'第 {index+1} 站','title_zh':title,'title_ja':title,
++            'actor_label':actor,'trigger_xy':xy,'trigger_radius_cm':200.0,'read_radius_cm':245.0,
++            'broadcast_duration_sec':9.0,'broadcast_zh':broadcast,'broadcast_ja':broadcast,'body':body}
++        exs.append(ex)
++        page(title,subtitle,body,tex/f'read_{eid}.png')
++        page(title,subtitle,body,tex/f'board_{eid}.png',wood=True,footer='靠近并正对展牌后按 E 阅读 · 按 Tab 查看日程')
++        page('校园广播',title,[broadcast],tex/f'broadcast_{eid}.png',size=(1280,330),footer='[R] 重听    [B] 声音开关 · 字幕始终保留')
++    for mask in range(16):
++        entries=[f'{"[已阅读]" if mask&(1<<i) else "[待探索]"}   {title}' for i,(_,title,*_) in enumerate(DATA)]
++        page(f'放学后日程手账   {mask.bit_count()} / 4','走近并阅读后盖章；经过不会自动完成。',entries,tex/f'journal_{mask:02}.png',footer='[Tab] 或 [E] 合上手账 · 阅读记录仅属于本次试玩')
++        page(f'参观日程 {mask.bit_count()}/4','校园四站 · 随时返回',entries,tex/f'wall_calendar_{mask:02}.png',size=(768,1024),footer='按 Tab 翻开随身手账')
++    for key,title in [('read','[E] 阅读面前的指引'),('calendar','[E] 查看墙上日历'),('close','[E] / [Tab] 收起手账'),('start','北墙黑板有你的第一份指引 · [Tab] 日程'),('closer','走近并正对黑板 / 木牌，再按 E')]:
++        page(title,'',[],tex/f'prompt_{key}.png',size=(1280,190),footer='WASD 移动 · 鼠标观察 · V 切换视角')
++    manifest={'schema_version':'parallel-life.native-guide.v2','scope':'authored_3d_guide_only','private_media_used':False,'exhibits':exs}
++    (OUT/'manifest.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2),encoding='utf-8')
++    print(f'Generated native guide textures: {len(list(tex.glob("*.png")))}')
++
++if __name__=='__main__':build()
+--- /dev/null
++++ b/tools/unreal/install_native_portfolio.py
+@@ -0,0 +1,117 @@
++"""Add guide UI to a copy of the EXISTING 3D level. Preserve all character and scene models."""
++from __future__ import annotations
++import hashlib
++import json
++from pathlib import Path
++import sys
++import traceback
++import unreal
++
++ROOT=Path(__file__).resolve().parents[2]
++SOURCE=ROOT/'outputs'/'native-guide-v2'
++PROJECT=Path(unreal.Paths.project_dir()).resolve()
++REPORT=SOURCE/'unreal-build.json'
++ORIGINAL='/Game/ParallelLife/RoomSliceV1/Maps/Lvl_StaticRoomV1'
++MAP='/Game/ParallelLife/RoomSliceV1/Maps/Lvl_PortfolioGuideV2'
++DEST='/Game/ParallelLife/PortfolioGuideV2'
++
++def actor_box(sub,label,pos,size,material):
++    actor=next((a for a in sub.get_all_level_actors() if a.get_actor_label()==label),None)
++    if actor is None:actor=sub.spawn_actor_from_class(unreal.StaticMeshActor,unreal.Vector(*pos),unreal.Rotator())
++    actor.set_actor_label(label)
++    actor.tags=['PL_NATIVE_GUIDE_V2']
++    comp=actor.static_mesh_component
++    comp.set_mobility(unreal.ComponentMobility.MOVABLE)
++    comp.set_static_mesh(unreal.load_asset('/Engine/BasicShapes/Cube'))
++    comp.set_collision_profile_name('NoCollision')
++    comp.set_editor_property('cast_shadow',False)
++    comp.set_material(0,material)
++    actor.set_actor_scale3d(unreal.Vector(*(v/100 for v in size)))
++    return actor
++
++def main():
++    report={'status':'running','existing_models_replaced':False,'source_level':ORIGINAL,'guide_level':MAP}
++    try:
++        original_file=PROJECT/'Content'/'ParallelLife'/'RoomSliceV1'/'Maps'/'Lvl_StaticRoomV1.umap'
++        before=hashlib.sha256(original_file.read_bytes()).hexdigest()
++        sub=unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
++        levels=unreal.get_editor_subsystem(unreal.LevelEditorSubsystem)
++        assets=unreal.EditorAssetLibrary
++        if not assets.does_asset_exist(MAP):
++            if not levels.load_level(ORIGINAL):raise RuntimeError('Cannot load original scene for Save As')
++            if not unreal.EditorLoadingAndSavingUtils.save_map(unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world(),MAP):
++                raise RuntimeError('Cannot save guide scene copy')
++        if 'Lvl_PortfolioGuideV2' not in unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world().get_path_name():
++            if not levels.load_level(MAP):raise RuntimeError('Cannot load 3D guide level')
++        tools=unreal.AssetToolsHelpers.get_asset_tools()
++        tasks=[]
++        for image in sorted((SOURCE/'textures').glob('*.png')):
++            task=unreal.AssetImportTask();task.filename=str(image);task.destination_path=DEST+'/Textures'
++            task.destination_name='T_'+image.stem;task.replace_existing=True;task.automated=True;task.save=True;tasks.append(task)
++        tools.import_asset_tasks(tasks)
++        parent=assets.load_asset(DEST+'/Materials/M_GuidePage')
++        mel=unreal.MaterialEditingLibrary
++        if parent is None:
++            parent=tools.create_asset('M_GuidePage',DEST+'/Materials',unreal.Material,unreal.MaterialFactoryNew())
++            parent.set_editor_property('shading_model',unreal.MaterialShadingModel.MSM_UNLIT)
++            parent.set_editor_property('two_sided',True)
++            sample=mel.create_material_expression(parent,unreal.MaterialExpressionTextureSampleParameter2D)
++            sample.set_editor_property('parameter_name','GuideTexture')
++            sample.set_editor_property('texture',assets.load_asset(DEST+'/Textures/T_read_classroom'))
++            mel.connect_material_property(sample,'RGB',unreal.MaterialProperty.MP_EMISSIVE_COLOR)
++            mel.recompile_material(parent);assets.save_loaded_asset(parent)
++        materials={}
++        for image in sorted((SOURCE/'textures').glob('*.png')):
++            name='MI_'+image.stem;instance=assets.load_asset(DEST+'/Materials/'+name)
++            if instance is None:instance=tools.create_asset(name,DEST+'/Materials',unreal.MaterialInstanceConstant,unreal.MaterialInstanceConstantFactoryNew())
++            mel.set_material_instance_parent(instance,parent)
++            mel.set_material_instance_texture_parameter_value(instance,'GuideTexture',assets.load_asset(DEST+'/Textures/T_'+image.stem))
++            assets.save_loaded_asset(instance);materials[image.stem]=instance
++        actors={a.get_actor_label():a for a in sub.get_all_level_actors()}
++        # The old sign's sight line crosses an existing streetlight. Move only this guide prop group
++        # in the copied level, leaving the original environment and character assets intact.
++        for label,actor in actors.items():
++            if label.startswith('PL_CampusGuidePost_') and 'PL_GUIDE_POST_REPOSITIONED_V2' not in [str(t) for t in actor.tags]:
++                actor.set_actor_location(actor.get_actor_location()+unreal.Vector(180,0,0),False,False)
++                actor.tags=list(actor.tags)+['PL_GUIDE_POST_REPOSITIONED_V2']
++        # Support legs should end below the writing surface instead of covering its text.
++        for label in ['PL_CampusGuidePost_PoleW','PL_CampusGuidePost_PoleE','PL_CampusGateGuide_Post']:
++            actor=actors.get(label)
++            if actor:
++                pos=actor.get_actor_location();pos.z=40;actor.set_actor_location(pos,False,False)
++                scale=actor.get_actor_scale3d();scale.z=.8;actor.set_actor_scale3d(scale)
++        bindings={
++            'PL_ClassroomBlackboardFace':'board_classroom',
++            'PL_CampusGuidePost_Face':'board_campus',
++            'PL_CampusGateGuide_Face':'board_gate',
++            'PL_ClassroomCalendarBoard':'wall_calendar_00',
++        }
++        for label,key in bindings.items():
++            if label not in actors:raise RuntimeError('Missing original scene object: '+label)
++            actors[label].static_mesh_component.set_material(0,materials[key])
++        # A small instruction plaque at the EXISTING corridor door, clear of the opening.
++        door=actor_box(sub,'PL_GuideDoorRules',(394,95,158),(2,92,58),materials['board_door'])
++        door.set_actor_rotation(unreal.Rotator(yaw=180),False)
++        reader=actor_box(sub,'PL_NativeGuide_Reader',(0,0,-15000),(1,90,56.25),materials['journal_00'])
++        broadcast=actor_box(sub,'PL_NativeGuide_Broadcast',(0,0,-15200),(1,90,23.2),materials['broadcast_classroom'])
++        prompt=actor_box(sub,'PL_NativeGuide_Prompt',(0,0,-15400),(1,70,10.4),materials['prompt_start'])
++        for actor in (reader,broadcast,prompt):actor.set_actor_hidden_in_game(True)
++        cap=next((a for a in sub.get_all_level_actors() if a.get_actor_label()=='PL_NativeGuide_Capture'),None)
++        if cap is None:cap=sub.spawn_actor_from_class(unreal.SceneCapture2D,unreal.Vector(0,0,100),unreal.Rotator())
++        cap.set_actor_label('PL_NativeGuide_Capture');cap.tags=['PL_NATIVE_GUIDE_CAPTURE']
++        manifest=json.loads((SOURCE/'manifest.json').read_text(encoding='utf-8'))
++        ws=PROJECT.parents[2]
++        target=ws/'outputs'/'native-guide-v2';target.mkdir(parents=True,exist_ok=True)
++        (target/'manifest.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2),encoding='utf-8')
++        if not levels.save_current_level():raise RuntimeError('Could not save guide level')
++        after=hashlib.sha256(original_file.read_bytes()).hexdigest()
++        if before!=after:raise RuntimeError('Original level unexpectedly changed')
++        report.update(status='passed',original_level_hash_unchanged=True,original_sha256=after,material_count=len(materials),
++                      guide_actor_count=len(sub.get_all_level_actors()),preserved_character_assets=True)
++    except Exception as exc:
++        report.update(status='failed',error=str(exc),traceback=traceback.format_exc())
++        unreal.log_error('NATIVE_GUIDE_BUILD '+str(exc))
++    REPORT.write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf-8')
++    unreal.log('NATIVE_GUIDE_BUILD '+report['status'])
++
++main()
+--- /dev/null
++++ b/tests/test_native_portfolio_state.py
+@@ -0,0 +1,57 @@
++import copy
++import json
++from pathlib import Path
++import sys
++import unittest
++
++sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'tools'))
++from native_portfolio_state import NativePortfolioGuide
++
++def fixture():
++    # Explicit synthetic fixture; no engine project or user media is accessed.
++    return {'exhibits':[{'exhibit_id':f'stop_{i}','order':i,'trigger_xy':[i*500,0],
++        'trigger_radius_cm':100,'read_radius_cm':200,'broadcast_duration_sec':3,
++        'date_label':str(i),'title_zh':f'Test {i}','title_ja':f'Test {i}',
++        'broadcast_zh':'Synthetic announcement','broadcast_ja':'Synthetic announcement'} for i in range(4)]}
++
++class NativeGuideTests(unittest.TestCase):
++    def test_arriving_is_separate_from_reading(self):
++        g=NativePortfolioGuide(fixture());g.step(0,0,.1)
++        self.assertEqual(len(g.visited_ids),1);self.assertEqual(g.read_mask,0)
++        self.assertTrue(g.inspect('stop_0',150,.9,True)['ok']);self.assertEqual(g.read_mask,1)
++        g.inspect('stop_0',150,.9,True);self.assertEqual(len(g.read_ids),1)
++
++    def test_read_preconditions_and_refusal_reasons(self):
++        g=NativePortfolioGuide(fixture())
++        for kwargs,reason in [({'distance_cm':999},'walk_closer'),({'distance_cm':float('nan')},'walk_closer'),
++            ({'facing_dot':-.9},'face_visible_board'),({'visible':False},'face_visible_board'),
++            ({'seated':True},'finish_current_action'),({'busy':True},'finish_current_action')]:
++            values={'distance_cm':150,'facing_dot':.9,'visible':True};values.update(kwargs)
++            result=g.inspect('stop_0',**values);self.assertFalse(result['ok']);self.assertEqual(result['reason'],reason)
++        self.assertEqual(g.read_mask,0)
++
++    def test_broadcast_queue_and_zone_exit(self):
++        g=NativePortfolioGuide(fixture());g.step(0,0,.1);g.step(500,0,.1)
++        self.assertEqual(g.active_broadcast['exhibit_id'],'stop_0');self.assertEqual(len(g.queue),1)
++        g.step(0,0,.1);self.assertEqual(len(g.queue),1)
++        result=g.step(10000,0,4);self.assertIsNone(result['current_exhibit_id'])
++        self.assertEqual(result['active_broadcast']['exhibit_id'],'stop_1')
++
++    def test_notebook_and_reading_are_exclusive(self):
++        g=NativePortfolioGuide(fixture());g.inspect('stop_0',100,1,True)
++        self.assertTrue(g.toggle_calendar());self.assertIsNone(g.reading_id)
++        g.close_reader();self.assertFalse(g.calendar_expanded)
++        for ex in g.exhibits:g.inspect(ex['exhibit_id'],100,1,True)
++        self.assertEqual(g.read_mask,15)
++
++    def test_mute_keeps_subtitles_and_invalid_steps_do_not_mutate(self):
++        g=NativePortfolioGuide(fixture());g.muted=True;result=g.step(0,0,.1)
++        self.assertFalse(result['chime_fired']);self.assertIsNotNone(result['active_broadcast'])
++        with self.assertRaises(ValueError):g.step(float('nan'),0,1)
++        self.assertEqual(len(g.visited_ids),1)
++
++    def test_duplicate_ids_are_rejected(self):
++        m=fixture();m['exhibits'][1]['exhibit_id']='stop_0'
++        with self.assertRaises(ValueError):NativePortfolioGuide(m)
++
++if __name__=='__main__':unittest.main()

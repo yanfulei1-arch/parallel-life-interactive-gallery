@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="平行人生互动作品集。沿着教室黑板、校园木牌与日历，以游戏的方式认识作品。"><meta name="theme-color" content="#203c35"><title>放学之后 · 平行人生互动展厅</title><link rel="stylesheet" href="style.css?v=20261205r2"></head>
+<body>
+<header class="top"><a href="./" class="brand"><span class="brand-icon">平</span> PARALLEL LIFE <small>互动展厅 / 01</small></a><nav><button id="calendar-toggle" aria-expanded="false">📅 展示日历 <span id="count">0 / 4</span></button><button id="sound" aria-pressed="false">广播声音：关</button></nav></header>
+<main>
+  <section class="intro"><div><p class="eyebrow">AFTER SCHOOL · A PLAYABLE PORTFOLIO</p><h1>沿着指引，<br>走进作品。</h1><p class="lead">教室的黑板是第一封邀请。<br>读一块木牌，听一段广播，把探索记进日历。</p></div><aside class="invitation"><span>来访者手记</span><h2>今天，不用赶路。</h2><p>从教室出发，经过走廊与教学楼，<br>在校门前收好这一天的发现。</p><div class="stamp">放学后<br>OPEN CAMPUS</div></aside></section>
+  <section class="gallery" aria-label="互动校园导览">
+    <div class="scene-head"><div><span class="live-dot"></span><strong id="place">教室 · 起点</strong><span class="scene-label">2D 互动导览原型</span></div><label class="dataset">展品内容 <select id="dataset"><option value="real">平行人生展览</option><option value="mock">替换为示例作品</option></select></label></div>
+    <div class="scene"><canvas id="world" width="1600" height="760" tabindex="0" aria-label="校园导览。使用 WASD 或方向键移动，E 互动。也可用下方目的地按钮及手机方向键。"></canvas><div class="scene-note">傍晚 16:30 <span>·</span> 自由探索</div><div id="prompt" class="prompt">走近黑板，按 E 阅读第一份指引</div><div class="compass">N ↑<br><small>校园导览图</small></div></div>
+    <div class="controls"><p><kbd>W A S D</kbd> / 方向键 移动 <kbd>E</kbd> 互动 <kbd>Tab</kbd> 日历</p><button id="interact" class="primary">阅读黑板 · E</button><button id="replay">📢 重听当前广播</button></div>
+    <div class="mobile-pad" aria-label="触屏移动"><button data-dir="up" aria-label="向上">↑</button><div><button data-dir="left" aria-label="向左">←</button><button data-dir="down" aria-label="向下">↓</button><button data-dir="right" aria-label="向右">→</button></div></div>
+    <div class="pa" role="status" aria-live="polite"><span class="pa-tag">📢 校园广播</span><p id="broadcast">欢迎来到放学后的校园。先读教室黑板，再试着打开走廊门。广播始终提供文字字幕。</p></div>
+  </section>
+  <section class="route-section"><div class="section-heading"><div><p class="eyebrow">YOUR FIELD NOTES</p><h2>四个停靠点，一条探索路线。</h2></div><p>选一个目的地，角色会沿路走过去。<br>遇到关着的门，需走近后亲手打开。</p></div><div id="route-list" class="route-list"></div></section>
+  <section id="calendar" class="calendar" hidden aria-label="展示日历"><div class="section-heading"><h2>📅 放学后展示日历</h2><button id="calendar-close">收起日历</button></div><p>日期是展览章节编号；走到展点后，阅读展牌才会盖章。</p><div id="calendar-list"></div><p id="storage-note" class="muted">手账仅保存在这台设备的浏览器里。</p><button id="reset">清空本组参观记录</button></section>
+  <section class="about"><span class="eyebrow">ABOUT THIS EXHIBITION</span><h2>让环境成为说明书。</h2><p>黑板告诉你怎么玩，木牌告诉你往哪走，广播提醒你发现了什么，日历记录你认真读过的展点。切换上方展品内容，同一套校园路线也可以展示天气工具、音频实验或建筑档案。</p><p class="muted">本页是作品集导览的独立浏览器原型。校园地图为程序绘制的示意场景；Unreal 游戏、AI 重建、自由 NPC 对话与时间线存档不在此页面运行。展牌中的游戏能力介绍属于展品说明，不能作为已验收证明。</p></section>
+</main>
+<footer><span>平行人生 / PARALLEL LIFE</span><span>一段可以自己走的作品介绍。</span></footer>
+<dialog id="exhibit-dialog"><form method="dialog"><button class="close" aria-label="关闭展牌">×</button></form><p class="eyebrow" id="dialog-kicker"></p><h2 id="dialog-title"></h2><div id="dialog-body"></div><button id="continue" class="primary">收进手账，继续探索 →</button></dialog>
+<script type="module" src="app.mjs?v=20261205r2"></script>
+</body></html>

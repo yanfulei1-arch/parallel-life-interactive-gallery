@@ -9,7 +9,7 @@ export function createServer() {
     try {
       const pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
       const rel = pathname === '/' ? 'index.html' : pathname.slice(1);
-      if (!/^(index\.html|app\.mjs|guide\.mjs|style\.css|data\/[\w.-]+\.json|assets\/[\w./-]+)$/.test(rel) || rel.split('/').some(part => part.startsWith('.')))
+      if (!/^(index\.html|prototype-2d\.html|app\.mjs|guide\.mjs|style\.css|data\/[\w.-]+\.json|assets\/[\w./-]+)$/.test(rel) || rel.split('/').some(part => part.startsWith('.')))
         throw new Error('Not public');
       const body = await readFile(path.join(root, rel));
       res.writeHead(200, {'Content-Type':types[path.extname(rel)] ?? 'application/octet-stream','X-Content-Type-Options':'nosniff','Cache-Control':'no-cache'});

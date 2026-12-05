@@ -1,0 +1,96 @@
+{
+  "status": "passed",
+  "mode": "editor_pie_actual_3d",
+  "existing_model": "vroid_route_a",
+  "fixture_placements": true,
+  "continuous_walkthrough_tested": false,
+  "checks": [
+    {
+      "check": "existing_3d_model",
+      "value": "vroid_route_a",
+      "passed": true
+    },
+    {
+      "check": "remote_read_refused",
+      "passed": true
+    },
+    {
+      "check": "broadcast_sound_loaded",
+      "passed": true
+    },
+    {
+      "check": "read_classroom",
+      "passed": true
+    },
+    {
+      "check": "read_door",
+      "passed": true
+    },
+    {
+      "check": "read_campus",
+      "passed": true
+    },
+    {
+      "check": "read_gate",
+      "passed": true
+    },
+    {
+      "check": "calendar_4_of_4",
+      "passed": true
+    },
+    {
+      "check": "movement_resumed",
+      "passed": true
+    }
+  ],
+  "screenshots": [
+    "existing_3d_classroom.png",
+    "station_classroom_world.png",
+    "station_classroom_reader.png",
+    "station_door_world.png",
+    "station_door_reader.png",
+    "station_campus_world.png",
+    "station_campus_reader.png",
+    "station_gate_world.png",
+    "station_gate_reader.png",
+    "journal_4_of_4.png"
+  ],
+  "error": null,
+  "read_count": 4,
+  "events": [
+    {
+      "type": "broadcast_started",
+      "id": "classroom",
+      "t": 1.531
+    },
+    {
+      "type": "guide_read",
+      "id": "classroom",
+      "first_read": true,
+      "t": 3.222
+    },
+    {
+      "type": "guide_read",
+      "id": "door",
+      "first_read": true,
+      "t": 5.934
+    },
+    {
+      "type": "guide_read",
+      "id": "campus",
+      "first_read": true,
+      "t": 8.651
+    },
+    {
+      "type": "broadcast_started",
+      "id": "campus",
+      "t": 10.546
+    },
+    {
+      "type": "guide_read",
+      "id": "gate",
+      "first_read": true,
+      "t": 11.363
+    }
+  ]
+}
