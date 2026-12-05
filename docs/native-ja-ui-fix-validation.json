@@ -1,0 +1,203 @@
+{
+  "status": "passed",
+  "error": null,
+  "source": "actual_unreal_pie",
+  "synthetic_phase_and_pointer_fixtures": true,
+  "physical_os_click_injected": false,
+  "checks": [
+    {
+      "name": "camera_parent",
+      "passed": true
+    },
+    {
+      "name": "stable_local_rotation",
+      "passed": true
+    },
+    {
+      "name": "stable_screen_projection_during_fast_turn",
+      "passed": true,
+      "peak_to_peak_px": 0.00012230849870209807,
+      "fixed_target_offset_px": 4.7617
+    },
+    {
+      "name": "cursor_visible",
+      "passed": true
+    },
+    {
+      "name": "look_locked_for_choice",
+      "passed": true
+    },
+    {
+      "name": "outside_click_rejected",
+      "passed": true
+    },
+    {
+      "name": "hover_yes",
+      "passed": true,
+      "actual": "yes"
+    },
+    {
+      "name": "highlight_yes",
+      "passed": true
+    },
+    {
+      "name": "mouse_yes_routes_to_return",
+      "passed": true
+    },
+    {
+      "name": "cursor_hidden_after_return",
+      "passed": true
+    },
+    {
+      "name": "look_restored_after_return",
+      "passed": true
+    },
+    {
+      "name": "same_npc_retained",
+      "passed": true
+    },
+    {
+      "name": "hover_no",
+      "passed": true,
+      "actual": "no"
+    },
+    {
+      "name": "highlight_no",
+      "passed": true
+    },
+    {
+      "name": "mouse_no_routes_to_finish",
+      "passed": true
+    },
+    {
+      "name": "keyboard_one_preserved",
+      "passed": true
+    },
+    {
+      "name": "keyboard_two_preserved",
+      "passed": true
+    }
+  ],
+  "projection_errors_px": [
+    4.7617,
+    4.7617,
+    4.7617,
+    4.7617,
+    4.7617,
+    4.7617,
+    4.7617,
+    4.7617,
+    4.7617,
+    4.7617,
+    4.7617,
+    4.7617,
+    4.7617,
+    4.7617,
+    4.7617,
+    4.7617,
+    4.7617,
+    4.7617,
+    4.7617,
+    4.7617,
+    4.7617,
+    4.7617,
+    4.7617,
+    4.7617,
+    4.7617,
+    4.7617,
+    4.7617,
+    4.7617,
+    4.7617,
+    4.7617,
+    4.7617,
+    4.7617,
+    4.7617,
+    4.7617,
+    4.7617,
+    4.7617,
+    4.7617,
+    4.7617,
+    4.7617,
+    4.7617,
+    4.7617,
+    4.7617,
+    4.7617,
+    4.7617,
+    4.7617,
+    4.7617,
+    4.7617,
+    4.7617,
+    4.7617,
+    4.7617,
+    4.7617,
+    4.7617,
+    4.7617,
+    4.7617,
+    4.7617,
+    4.7617,
+    4.7617,
+    4.7617,
+    4.7617,
+    4.7617,
+    4.7617,
+    4.7617,
+    4.7617,
+    4.7617,
+    4.7617,
+    4.7617,
+    4.7617,
+    4.7617,
+    4.7617,
+    4.7617,
+    4.7617,
+    4.7617,
+    4.7617,
+    4.7617,
+    4.7617,
+    4.7617,
+    4.7617,
+    4.7617,
+    4.7617,
+    4.7617,
+    4.7617,
+    4.7617,
+    4.7617,
+    4.7617,
+    4.7617,
+    4.7617,
+    4.7617,
+    4.7617,
+    4.7617,
+    4.7617,
+    4.7617,
+    4.7617,
+    4.7617,
+    4.7617,
+    4.7617,
+    4.7617,
+    4.7617,
+    4.7617,
+    4.7617,
+    4.7617,
+    4.7617,
+    4.7617,
+    4.7617,
+    4.7617,
+    4.7617,
+    4.7617,
+    4.7617,
+    4.7617,
+    4.7617,
+    4.7617,
+    4.7617,
+    4.7617,
+    4.7617,
+    4.7617,
+    4.7617,
+    4.7617,
+    4.7617,
+    4.7617,
+    4.7617,
+    4.7617
+  ]
+}
