@@ -1,0 +1,106 @@
+{
+  "raw_user_media_included": false,
+  "description": "Existing authored concept art, Unreal captures and model-report figures supplied for the portfolio.",
+  "assets": [
+    {
+      "name": "01_ue_character_multi_pose_demo.mp4",
+      "bytes": 1641765,
+      "sha256": "89f6fd4b611c6c1e532900beb9132f0ed7370091a124ac24d2c157bded4a87f3"
+    },
+    {
+      "name": "02_ue_uv_material_swap.mp4",
+      "bytes": 596029,
+      "sha256": "98a98b190321d73aba86cd098d61e53c0063fc0091fe922eb240cc93a8b09427"
+    },
+    {
+      "name": "03_ue_expression_morph_fix.mp4",
+      "bytes": 447704,
+      "sha256": "f6250b65a25fc4f6b9566064703920886b9a3f60271dc8c3a659f4eede42f69b"
+    },
+    {
+      "name": "04_route_a_ue58_showcase.mp4",
+      "bytes": 9144641,
+      "sha256": "f14f466e20aa2c3c6908bb3b0769aadd9dccb98d7cf94f0547685c8318e5b992"
+    },
+    {
+      "name": "concept_01_campus_remake_vision.jpg",
+      "bytes": 878511,
+      "sha256": "d1b423645b2bb2a49406e3763d50fa079b4479a381924a5922026785548d0992"
+    },
+    {
+      "name": "concept_02_character_persona_sheet.jpg",
+      "bytes": 513213,
+      "sha256": "f4a59bc6c859ac316b229dfe3998bb2744ccb68cfdfd48bd1a9c377aba724f19"
+    },
+    {
+      "name": "concept_03_home_study_branch_memory.jpg",
+      "bytes": 840462,
+      "sha256": "feae912abde74ca363d686d48508120c5e3b2872fd0131b448076bb3dec62a3b"
+    },
+    {
+      "name": "concept_04_campus_hallway_unspoken_standoff.jpg",
+      "bytes": 731873,
+      "sha256": "fc4ce691be3559906e0f53c41925ac4173ff3ced7d28ab71414eeb8c6c225a1a"
+    },
+    {
+      "name": "concept_05_campus_rain_canteen_umbrella_hesitation.jpg",
+      "bytes": 814198,
+      "sha256": "6b3aab00014be4689d36b9e3c99f5176ac38a5d5a62e36c141ae6eb15bf4811d"
+    },
+    {
+      "name": "concept_06_campus_pond_dropped_letter_divergence.jpg",
+      "bytes": 840251,
+      "sha256": "1f69250b6062167d287f820f36bc6b5ea7b672354d3c9f0391f989d373fbfca3"
+    },
+    {
+      "name": "concept_07_campus_gate_forked_sunset_choice.jpg",
+      "bytes": 844891,
+      "sha256": "21f8078f74e7ed1252b3b53fa31ca2a71f4b5d80a4ea1f3f9832fc83a4c61e79"
+    },
+    {
+      "name": "language_model_metrics_chart.png",
+      "bytes": 180681,
+      "sha256": "ce078432fafc73aae1d0f9f979f5f8f386a2c766897f6f93461f23088beedfc9"
+    },
+    {
+      "name": "still_01_ue_morph_before_after.jpg",
+      "bytes": 77904,
+      "sha256": "46a1f7300074aec2d62623e6594d347ed40f06c369b55fd1097a48790a68bd07"
+    },
+    {
+      "name": "still_02_ue_uv_material_swap.jpg",
+      "bytes": 94275,
+      "sha256": "dc6bbc09766a9e2bc9e4d183f56a45a66c3d185dd11a0ffff9c9ccb1ae37d317"
+    },
+    {
+      "name": "still_03_route_a_uv_training_before_after.png",
+      "bytes": 436756,
+      "sha256": "465c133c2a835c70b71b7116a354f03e981bc41954d3c173b9805be96935de92"
+    },
+    {
+      "name": "still_04_route_a_training_curve.png",
+      "bytes": 28747,
+      "sha256": "c8d59d55885ea4aad0b63a25a9fedfe44e9707fb6e4edb55e17586cb27ea6a7b"
+    },
+    {
+      "name": "still_05_route_a_classroom_duo.png",
+      "bytes": 1624447,
+      "sha256": "b8227d8ecb6b81f96bc443ce019b88493d9189fd2d452d60519369a4b636f495"
+    },
+    {
+      "name": "still_06_route_a_teaching_bldg_3p.png",
+      "bytes": 1624447,
+      "sha256": "a87549a1a69bec5250e3182cf41bac422f3bb737aee117ce562eab57dacd1fa6"
+    },
+    {
+      "name": "still_07_route_a_campus_kiosk_3p.png",
+      "bytes": 1624447,
+      "sha256": "8e5a3a259915919f0d2c17bda35395c8ab53275bb4154a03824fa4ef7037a9da"
+    },
+    {
+      "name": "still_08_route_a_thought_bubble_home.png",
+      "bytes": 1624447,
+      "sha256": "b5b08361194abe3ad671c6953dfa4a7ecc0514ac3f5c195c14ef891930124398"
+    }
+  ]
+}
